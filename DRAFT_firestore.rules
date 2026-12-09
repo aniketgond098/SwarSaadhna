@@ -1,0 +1,430 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'recommendedSaHz', 'recommendedSaNote',
+          'vocalRegister', 'speechFundamentalHz', 'singingRangeMinHz',
+          'singingRangeMaxHz', 'onboardingComplete', 'currentLevel',
+          'currentRagaId', 'practiceStreak', 'lastPracticeDate',
+          'totalPracticeSeconds', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'recommendedSaHz', 'recommendedSaNote',
+          'vocalRegister', 'speechFundamentalHz', 'singingRangeMinHz',
+          'singingRangeMaxHz', 'onboardingComplete', 'currentLevel',
+          'currentRagaId', 'practiceStreak', 'lastPracticeDate',
+          'totalPracticeSeconds', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.recommendedSaHz is number && data.recommendedSaHz >= 60 && data.recommendedSaHz <= 600
+        && data.recommendedSaNote is string && data.recommendedSaNote.size() >= 1 && data.recommendedSaNote.size() <= 16
+        && data.vocalRegister is string && data.vocalRegister.size() >= 1 && data.vocalRegister.size() <= 64
+        && data.speechFundamentalHz is number && data.speechFundamentalHz >= 0 && data.speechFundamentalHz <= 600
+        && data.singingRangeMinHz is number && data.singingRangeMinHz >= 0 && data.singingRangeMinHz <= 600
+        && data.singingRangeMaxHz is number && data.singingRangeMaxHz >= 0 && data.singingRangeMaxHz <= 1200
+        && data.onboardingComplete is bool
+        && data.currentLevel is number && data.currentLevel >= 1 && data.currentLevel <= 7
+        && isValidId(data.currentRagaId) && data.currentRagaId.size() <= 48
+        && data.practiceStreak is number && data.practiceStreak >= 0 && data.practiceStreak <= 10000
+        && data.lastPracticeDate is string && data.lastPracticeDate.size() <= 20
+        && data.totalPracticeSeconds is number && data.totalPracticeSeconds >= 0 && data.totalPracticeSeconds <= 100000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChallengeProgress(data) {
+      return data.keys().hasAll([
+          'uid', 'challengeId', 'level', 'bestAccuracy', 'bestStability',
+          'attempts', 'completed', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'challengeId', 'level', 'bestAccuracy', 'bestStability',
+          'attempts', 'completed', 'updatedAt'
+        ])
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && isValidId(data.challengeId) && data.challengeId.size() <= 64
+        && data.level is number && data.level >= 1 && data.level <= 7
+        && data.bestAccuracy is number && data.bestAccuracy >= 0 && data.bestAccuracy <= 100
+        && data.bestStability is number && data.bestStability >= 0 && data.bestStability <= 100
+        && data.attempts is number && data.attempts >= 1 && data.attempts <= 100000
+        && data.completed is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSwarMetric(data) {
+      return data.keys().hasAll([
+          'uid', 'swarId', 'attempts', 'bestAccuracy', 'avgAccuracy', 'avgStability', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'swarId', 'attempts', 'bestAccuracy', 'avgAccuracy', 'avgStability', 'updatedAt'
+        ])
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && isValidId(data.swarId) && data.swarId.size() <= 16
+        && data.attempts is number && data.attempts >= 1 && data.attempts <= 100000
+        && data.bestAccuracy is number && data.bestAccuracy >= 0 && data.bestAccuracy <= 100
+        && data.avgAccuracy is number && data.avgAccuracy >= 0 && data.avgAccuracy <= 100
+        && data.avgStability is number && data.avgStability >= 0 && data.avgStability <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPracticeSession(data) {
+      return data.keys().hasAll([
+          'uid', 'challengeId', 'challengeTitle', 'level', 'ragaId',
+          'durationSeconds', 'accuracyScore', 'stabilityScore', 'centsBias', 'passed', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'challengeId', 'challengeTitle', 'level', 'ragaId',
+          'durationSeconds', 'accuracyScore', 'stabilityScore', 'centsBias', 'passed', 'createdAt'
+        ])
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && isValidId(data.challengeId) && data.challengeId.size() <= 64
+        && data.challengeTitle is string && data.challengeTitle.size() >= 1 && data.challengeTitle.size() <= 120
+        && data.level is number && data.level >= 1 && data.level <= 7
+        && isValidId(data.ragaId) && data.ragaId.size() <= 48
+        && data.durationSeconds is number && data.durationSeconds >= 0 && data.durationSeconds <= 7200
+        && data.accuracyScore is number && data.accuracyScore >= 0 && data.accuracyScore <= 100
+        && data.stabilityScore is number && data.stabilityScore >= 0 && data.stabilityScore <= 100
+        && data.centsBias is number && data.centsBias >= -200 && data.centsBias <= 200
+        && data.passed is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLearningPreferences(data) {
+      return data.keys().hasAll([
+          'uid', 'learnerLevel', 'primaryGoal', 'secondaryFocus', 'lessonLanguage',
+          'morningPlanMinutes', 'eveningPlanMinutes', 'customMorningJson', 'customEveningJson',
+          'activeWeek', 'activeSongId', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'learnerLevel', 'primaryGoal', 'secondaryFocus', 'lessonLanguage',
+          'morningPlanMinutes', 'eveningPlanMinutes', 'customMorningJson', 'customEveningJson',
+          'activeWeek', 'activeSongId', 'updatedAt'
+        ])
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.learnerLevel is string && data.learnerLevel.size() >= 1 && data.learnerLevel.size() <= 32
+        && data.primaryGoal is string && data.primaryGoal.size() >= 1 && data.primaryGoal.size() <= 64
+        && data.secondaryFocus is string && data.secondaryFocus.size() >= 1 && data.secondaryFocus.size() <= 64
+        && data.lessonLanguage is string && data.lessonLanguage.size() >= 1 && data.lessonLanguage.size() <= 16
+        && data.morningPlanMinutes is number && data.morningPlanMinutes >= 1 && data.morningPlanMinutes <= 180
+        && data.eveningPlanMinutes is number && data.eveningPlanMinutes >= 1 && data.eveningPlanMinutes <= 180
+        && data.customMorningJson is string && data.customMorningJson.size() <= 1000
+        && data.customEveningJson is string && data.customEveningJson.size() <= 1000
+        && data.activeWeek is number && data.activeWeek >= 1 && data.activeWeek <= 12
+        && data.activeSongId is string && data.activeSongId.size() <= 64
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLessonProgress(data) {
+      return data.keys().hasAll([
+          'uid', 'lessonId', 'moduleWeek', 'category', 'completed',
+          'completedWithoutMic', 'practiceNotes', 'practiceSeconds', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'lessonId', 'moduleWeek', 'category', 'completed',
+          'completedWithoutMic', 'practiceNotes', 'practiceSeconds', 'updatedAt'
+        ])
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && isValidId(data.lessonId) && data.lessonId.size() <= 64
+        && data.moduleWeek is number && data.moduleWeek >= 1 && data.moduleWeek <= 12
+        && data.category in ['curriculum', 'semi_classical', 'taal']
+        && data.completed is bool
+        && data.completedWithoutMic is bool
+        && data.practiceNotes is string && data.practiceNotes.size() <= 2000
+        && data.practiceSeconds is number && data.practiceSeconds >= 0 && data.practiceSeconds <= 1000000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSongProgress(data) {
+      return data.keys().hasAll([
+          'uid', 'songId', 'status', 'completedPhrasesCsv', 'bookmarkedPhrasesCsv',
+          'difficultPhrasesCsv', 'personalNotes', 'practiceCount', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'songId', 'status', 'completedPhrasesCsv', 'bookmarkedPhrasesCsv',
+          'difficultPhrasesCsv', 'personalNotes', 'practiceCount', 'updatedAt'
+        ])
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && isValidId(data.songId) && data.songId.size() <= 64
+        && data.status in ['not_started', 'learning', 'completed']
+        && data.completedPhrasesCsv is string && data.completedPhrasesCsv.size() <= 1000
+        && data.bookmarkedPhrasesCsv is string && data.bookmarkedPhrasesCsv.size() <= 1000
+        && data.difficultPhrasesCsv is string && data.difficultPhrasesCsv.size() <= 1000
+        && data.personalNotes is string && data.personalNotes.size() <= 3000
+        && data.practiceCount is number && data.practiceCount >= 0 && data.practiceCount <= 100000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRiyazPlanRun(data) {
+      return data.keys().hasAll([
+          'uid', 'slot', 'modeLabel', 'plannedMinutes', 'actualMinutes',
+          'completedStepsCount', 'totalStepsCount', 'notes', 'dateStr', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'slot', 'modeLabel', 'plannedMinutes', 'actualMinutes',
+          'completedStepsCount', 'totalStepsCount', 'notes', 'dateStr', 'createdAt'
+        ])
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && data.slot in ['morning', 'evening']
+        && data.modeLabel is string && data.modeLabel.size() >= 1 && data.modeLabel.size() <= 40
+        && data.plannedMinutes is number && data.plannedMinutes >= 1 && data.plannedMinutes <= 240
+        && data.actualMinutes is number && data.actualMinutes >= 0 && data.actualMinutes <= 360
+        && data.completedStepsCount is number && data.completedStepsCount >= 0 && data.completedStepsCount <= 20
+        && data.totalStepsCount is number && data.totalStepsCount >= 1 && data.totalStepsCount <= 20
+        && data.notes is string && data.notes.size() <= 2000
+        && data.dateStr is string && data.dateStr.size() >= 1 && data.dateStr.size() <= 20
+        && data.createdAt is timestamp;
+    }
+
+    function isValidDiaryEntry(data) {
+      return data.keys().hasAll([
+          'uid', 'entryId', 'dateStr', 'slot', 'exercisesText', 'durationMinutes',
+          'songId', 'songTitle', 'songPhrase', 'difficulty', 'confidenceRating',
+          'personalNotes', 'nextTarget', 'revisionNeeded', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'entryId', 'dateStr', 'slot', 'exercisesText', 'durationMinutes',
+          'songId', 'songTitle', 'songPhrase', 'difficulty', 'confidenceRating',
+          'personalNotes', 'nextTarget', 'revisionNeeded', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && isValidId(data.entryId) && data.entryId.size() <= 128
+        && data.dateStr is string && data.dateStr.size() >= 1 && data.dateStr.size() <= 20
+        && data.slot in ['morning', 'evening', 'flexible']
+        && data.exercisesText is string && data.exercisesText.size() <= 500
+        && data.durationMinutes is number && data.durationMinutes >= 0 && data.durationMinutes <= 360
+        && data.songId is string && data.songId.size() <= 64
+        && data.songTitle is string && data.songTitle.size() <= 140
+        && data.songPhrase is string && data.songPhrase.size() <= 200
+        && data.difficulty in ['easy', 'moderate', 'challenging']
+        && data.confidenceRating is number && data.confidenceRating >= 1 && data.confidenceRating <= 5
+        && data.personalNotes is string && data.personalNotes.size() <= 3000
+        && data.nextTarget is string && data.nextTarget.size() <= 500
+        && data.revisionNeeded is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'recommendedSaHz', 'recommendedSaNote', 'vocalRegister',
+            'speechFundamentalHz', 'singingRangeMinHz', 'singingRangeMaxHz',
+            'onboardingComplete', 'currentLevel', 'currentRagaId',
+            'practiceStreak', 'lastPracticeDate', 'totalPracticeSeconds', 'updatedAt'
+          ])
+        );
+      allow delete: if false;
+
+      match /challengeProgress/{challengeId} {
+        allow get: if isValidId(userId) && isValidId(challengeId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(challengeId)
+          && isOwner(userId)
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && isValidChallengeProgress(incoming())
+          && incoming().challengeId == challengeId
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(challengeId)
+          && isOwner(userId)
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && isValidChallengeProgress(incoming())
+          && incoming().uid == existing().uid
+          && incoming().challengeId == existing().challengeId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'level', 'bestAccuracy', 'bestStability', 'attempts', 'completed', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      match /swarMetrics/{swarId} {
+        allow get: if isValidId(userId) && isValidId(swarId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(swarId)
+          && isOwner(userId)
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && isValidSwarMetric(incoming())
+          && incoming().swarId == swarId
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(swarId)
+          && isOwner(userId)
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && isValidSwarMetric(incoming())
+          && incoming().uid == existing().uid
+          && incoming().swarId == existing().swarId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'attempts', 'bestAccuracy', 'avgAccuracy', 'avgStability', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      match /sessions/{sessionId} {
+        allow get: if isValidId(userId) && isValidId(sessionId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(sessionId)
+          && isOwner(userId)
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && isValidPracticeSession(incoming())
+          && incoming().createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      match /learningPreferences/{prefId} {
+        allow get: if isValidId(userId) && isValidId(prefId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(prefId)
+          && isOwner(userId)
+          && prefId == 'current'
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && isValidLearningPreferences(incoming())
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(prefId)
+          && isOwner(userId)
+          && prefId == 'current'
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && isValidLearningPreferences(incoming())
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'learnerLevel', 'primaryGoal', 'secondaryFocus', 'lessonLanguage',
+            'morningPlanMinutes', 'eveningPlanMinutes', 'customMorningJson', 'customEveningJson',
+            'activeWeek', 'activeSongId', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      match /lessonProgress/{lessonId} {
+        allow get: if isValidId(userId) && isValidId(lessonId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(lessonId)
+          && isOwner(userId)
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && isValidLessonProgress(incoming())
+          && incoming().lessonId == lessonId
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(lessonId)
+          && isOwner(userId)
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && isValidLessonProgress(incoming())
+          && incoming().uid == existing().uid
+          && incoming().lessonId == existing().lessonId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'moduleWeek', 'category', 'completed', 'completedWithoutMic',
+            'practiceNotes', 'practiceSeconds', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      match /songProgress/{songId} {
+        allow get: if isValidId(userId) && isValidId(songId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(songId)
+          && isOwner(userId)
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && isValidSongProgress(incoming())
+          && incoming().songId == songId
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(songId)
+          && isOwner(userId)
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && isValidSongProgress(incoming())
+          && incoming().uid == existing().uid
+          && incoming().songId == existing().songId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'completedPhrasesCsv', 'bookmarkedPhrasesCsv',
+            'difficultPhrasesCsv', 'personalNotes', 'practiceCount', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      match /riyazPlans/{planId} {
+        allow get: if isValidId(userId) && isValidId(planId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(planId)
+          && isOwner(userId)
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && isValidRiyazPlanRun(incoming())
+          && incoming().createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      match /diaryEntries/{entryId} {
+        allow get: if isValidId(userId) && isValidId(entryId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.uid == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(entryId)
+          && isOwner(userId)
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && isValidDiaryEntry(incoming())
+          && incoming().entryId == entryId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(entryId)
+          && isOwner(userId)
+          && existsAfter(/databases/$(database)/documents/users/$(userId))
+          && isValidDiaryEntry(incoming())
+          && incoming().uid == existing().uid
+          && incoming().entryId == existing().entryId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'dateStr', 'slot', 'exercisesText', 'durationMinutes',
+            'songId', 'songTitle', 'songPhrase', 'difficulty', 'confidenceRating',
+            'personalNotes', 'nextTarget', 'revisionNeeded', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(entryId) && isOwner(userId);
+      }
+    }
+  }
+}

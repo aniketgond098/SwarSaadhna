@@ -1,0 +1,293 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Vocal calibration, Sa recommendation, and aggregate Riyaz progress for a practitioner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Practitioner display name."
+        },
+        "recommendedSaHz": {
+          "type": "number",
+          "description": "Recommended or calibrated tonic Sa frequency in Hz (60 to 600)."
+        },
+        "recommendedSaNote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "description": "Western pitch label for Sa (e.g., C3, C#3, G#3)."
+        },
+        "vocalRegister": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Estimated singing register label."
+        },
+        "speechFundamentalHz": {
+          "type": "number",
+          "description": "Measured conversational speech fundamental frequency in Hz."
+        },
+        "singingRangeMinHz": {
+          "type": "number",
+          "description": "Lowest comfortable sung fundamental frequency in Hz."
+        },
+        "singingRangeMaxHz": {
+          "type": "number",
+          "description": "Highest comfortable sung fundamental frequency in Hz."
+        },
+        "onboardingComplete": {
+          "type": "boolean",
+          "description": "Whether voice calibration onboarding has been completed."
+        },
+        "currentLevel": {
+          "type": "number",
+          "description": "Unlocked Riyaz curriculum level (1 to 7)."
+        },
+        "currentRagaId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Active raga focus ID."
+        },
+        "practiceStreak": {
+          "type": "number",
+          "description": "Consecutive days of Riyaz practice."
+        },
+        "lastPracticeDate": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 20,
+          "description": "YYYY-MM-DD of most recent completed Riyaz session."
+        },
+        "totalPracticeSeconds": {
+          "type": "number",
+          "description": "Cumulative vocal practice duration in seconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "recommendedSaHz",
+        "recommendedSaNote",
+        "vocalRegister",
+        "speechFundamentalHz",
+        "singingRangeMinHz",
+        "singingRangeMaxHz",
+        "onboardingComplete",
+        "currentLevel",
+        "currentRagaId",
+        "practiceStreak",
+        "lastPracticeDate",
+        "totalPracticeSeconds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChallengeProgress": {
+      "title": "ChallengeProgress",
+      "description": "Completion status and best client-recorded vocal scores for a single Riyaz challenge.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "challengeId": { "type": "string" },
+        "level": { "type": "number" },
+        "bestAccuracy": { "type": "number" },
+        "bestStability": { "type": "number" },
+        "attempts": { "type": "number" },
+        "completed": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "challengeId", "level", "bestAccuracy", "bestStability", "attempts", "completed", "updatedAt"]
+    },
+    "SwarMetric": {
+      "title": "SwarMetric",
+      "description": "Aggregated intonation accuracy and pitch stability per Hindustani swar.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "swarId": { "type": "string" },
+        "attempts": { "type": "number" },
+        "bestAccuracy": { "type": "number" },
+        "avgAccuracy": { "type": "number" },
+        "avgStability": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "swarId", "attempts", "bestAccuracy", "avgAccuracy", "avgStability", "updatedAt"]
+    },
+    "PracticeSession": {
+      "title": "PracticeSession",
+      "description": "Individual recorded Riyaz exercise attempt evaluated from live microphone pitch data.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "challengeId": { "type": "string" },
+        "challengeTitle": { "type": "string" },
+        "level": { "type": "number" },
+        "ragaId": { "type": "string" },
+        "durationSeconds": { "type": "number" },
+        "accuracyScore": { "type": "number" },
+        "stabilityScore": { "type": "number" },
+        "centsBias": { "type": "number" },
+        "passed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "challengeId", "challengeTitle", "level", "ragaId", "durationSeconds", "accuracyScore", "stabilityScore", "centsBias", "passed", "createdAt"]
+    },
+    "LearningPreferences": {
+      "title": "LearningPreferences",
+      "description": "Learner goal, language preference, custom Daily Riyaz plan durations, and active learning week/song.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "learnerLevel": { "type": "string" },
+        "primaryGoal": { "type": "string" },
+        "secondaryFocus": { "type": "string" },
+        "lessonLanguage": { "type": "string" },
+        "morningPlanMinutes": { "type": "number" },
+        "eveningPlanMinutes": { "type": "number" },
+        "customMorningJson": { "type": "string" },
+        "customEveningJson": { "type": "string" },
+        "activeWeek": { "type": "number" },
+        "activeSongId": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "learnerLevel", "primaryGoal", "secondaryFocus", "lessonLanguage", "morningPlanMinutes", "eveningPlanMinutes", "customMorningJson", "customEveningJson", "activeWeek", "activeSongId", "updatedAt"]
+    },
+    "LessonProgress": {
+      "title": "LessonProgress",
+      "description": "Completion state, notes, and practice seconds for 12-week curriculum, semi-classical, and Taal lessons.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "moduleWeek": { "type": "number" },
+        "category": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "completedWithoutMic": { "type": "boolean" },
+        "practiceNotes": { "type": "string" },
+        "practiceSeconds": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "lessonId", "moduleWeek", "category", "completed", "completedWithoutMic", "practiceNotes", "practiceSeconds", "updatedAt"]
+    },
+    "SongProgress": {
+      "title": "SongProgress",
+      "description": "Phrase progress, bookmarks, difficulty flags, and notes for Bollywood Song Academy entries.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "songId": { "type": "string" },
+        "status": { "type": "string" },
+        "completedPhrasesCsv": { "type": "string" },
+        "bookmarkedPhrasesCsv": { "type": "string" },
+        "difficultPhrasesCsv": { "type": "string" },
+        "personalNotes": { "type": "string" },
+        "practiceCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "songId", "status", "completedPhrasesCsv", "bookmarkedPhrasesCsv", "difficultPhrasesCsv", "personalNotes", "practiceCount", "updatedAt"]
+    },
+    "RiyazPlanRun": {
+      "title": "RiyazPlanRun",
+      "description": "Completed Morning or Evening guided Riyaz session record with planned vs actual minutes.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "slot": { "type": "string" },
+        "modeLabel": { "type": "string" },
+        "plannedMinutes": { "type": "number" },
+        "actualMinutes": { "type": "number" },
+        "completedStepsCount": { "type": "number" },
+        "totalStepsCount": { "type": "number" },
+        "notes": { "type": "string" },
+        "dateStr": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "slot", "modeLabel", "plannedMinutes", "actualMinutes", "completedStepsCount", "totalStepsCount", "notes", "dateStr", "createdAt"]
+    },
+    "DiaryEntry": {
+      "title": "DiaryEntry",
+      "description": "Personal Riyaz practice journal entry with self-reported confidence, song practised, and reflection notes.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "entryId": { "type": "string" },
+        "dateStr": { "type": "string" },
+        "slot": { "type": "string" },
+        "exercisesText": { "type": "string" },
+        "durationMinutes": { "type": "number" },
+        "songId": { "type": "string" },
+        "songTitle": { "type": "string" },
+        "songPhrase": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "confidenceRating": { "type": "number" },
+        "personalNotes": { "type": "string" },
+        "nextTarget": { "type": "string" },
+        "revisionNeeded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "entryId", "dateStr", "slot", "exercisesText", "durationMinutes", "songId", "songTitle", "songPhrase", "difficulty", "confidenceRating", "personalNotes", "nextTarget", "revisionNeeded", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Practitioner Riyaz profile, calibrated Sa, and summary metrics."
+    },
+    "/users/{userId}/challengeProgress/{challengeId}": {
+      "schema": { "$ref": "#/entities/ChallengeProgress" },
+      "description": "Per-challenge completion and best performance scores."
+    },
+    "/users/{userId}/swarMetrics/{swarId}": {
+      "schema": { "$ref": "#/entities/SwarMetric" },
+      "description": "Per-swar intonation mastery metrics."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/PracticeSession" },
+      "description": "Chronological log of evaluated Riyaz challenge attempts."
+    },
+    "/users/{userId}/learningPreferences/{prefId}": {
+      "schema": { "$ref": "#/entities/LearningPreferences" },
+      "description": "Beginner Academy preferences and Daily Riyaz custom durations."
+    },
+    "/users/{userId}/lessonProgress/{lessonId}": {
+      "schema": { "$ref": "#/entities/LessonProgress" },
+      "description": "Lesson completion and practice notes across Learning Path, Semi-Classical Studio, and Taal Trainer."
+    },
+    "/users/{userId}/songProgress/{songId}": {
+      "schema": { "$ref": "#/entities/SongProgress" },
+      "description": "Bollywood Song Academy phrase completion, bookmarks, difficulty flags, and notes."
+    },
+    "/users/{userId}/riyazPlans/{planId}": {
+      "schema": { "$ref": "#/entities/RiyazPlanRun" },
+      "description": "Immutable log of completed Morning and Evening Riyaz planner sessions."
+    },
+    "/users/{userId}/diaryEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/DiaryEntry" },
+      "description": "Editable and deletable Personal Riyaz Diary journal entries."
+    }
+  }
+}

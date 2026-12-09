@@ -1,0 +1,6 @@
+{
+  "name": "SvaraSadhana",
+  "description": "Beginner-friendly Bollywood and semi-classical vocal training academy with real-time YIN pitch detection, 12-week curriculum, song breakdowns, taal trainer, guided daily riyaz, and offline-first diary sync.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
